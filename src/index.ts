@@ -1,4 +1,5 @@
 import express from 'express';
+import { logger } from './lib/logger';
 
 const app = express();
 app.disable('x-powered-by');
@@ -9,5 +10,5 @@ app.get('/', (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  logger.info(`Server running on http://localhost:${PORT}`);
 });
