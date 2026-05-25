@@ -12,6 +12,7 @@
     "lint:fix": "eslint src --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db:migrate": "tsx scripts/migrate.ts",
     "quality": "pnpm run lint && pnpm run test && pnpm run format:check",
     "prepare": "husky"
   },
@@ -23,6 +24,7 @@
     "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.6",
     "@types/node": "^25.9.1",
+    "@types/pg": "^8.20.0",
     "@types/supertest": "^7.2.0",
     "eslint": "^10.4.0",
     "eslint-config-prettier": "^10.1.8",
@@ -37,7 +39,9 @@
     "vitest": "^4.1.7"
   },
   "dependencies": {
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "pg": "^8.21.0",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0"
   }
