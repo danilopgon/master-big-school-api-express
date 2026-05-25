@@ -42,7 +42,8 @@ Body:
 }
 ```
 
-Respuesta `201`: factura creada con `status: "draft"` y `number: null`.
+Respuesta `201`: factura creada con `status: "draft"` y `number: null`.  
+Error `400` si los datos de entrada son inválidos (campos requeridos faltantes o valores incorrectos).
 
 ---
 
