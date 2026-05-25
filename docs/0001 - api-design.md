@@ -4,19 +4,19 @@
 
 ### Factura (`Invoice`)
 
-| Campo         | Tipo     | Descripción                                         |
-|---------------|----------|-----------------------------------------------------|
-| `id`          | UUID     | Identificador interno                               |
-| `number`      | string   | Número correlativo con prefijo (ej. `BT001`). `null` mientras esté en borrador |
-| `status`      | enum     | `draft` \| `final`                                  |
-| `clientCif`          | string   | CIF del cliente                                     |
-| `clientName`         | string   | Denominación social del cliente                     |
-| `clientFiscalAddress`| string   | Dirección fiscal del cliente                        |
-| `baseAmount`  | decimal  | Importe base (sin IVA)                              |
-| `vatAmount`   | decimal  | Importe del IVA                                     |
-| `totalAmount` | decimal  | Base + IVA                                          |
-| `createdAt`   | datetime | Fecha de creación                                   |
-| `finalizedAt` | datetime | Fecha en que pasó a definitivo. `null` si borrador  |
+| Campo                 | Tipo     | Descripción                                                                    |
+| --------------------- | -------- | ------------------------------------------------------------------------------ |
+| `id`                  | UUID     | Identificador interno                                                          |
+| `number`              | string   | Número correlativo con prefijo (ej. `BT001`). `null` mientras esté en borrador |
+| `status`              | enum     | `draft` \| `final`                                                             |
+| `clientCif`           | string   | CIF del cliente                                                                |
+| `clientName`          | string   | Denominación social del cliente                                                |
+| `clientFiscalAddress` | string   | Dirección fiscal del cliente                                                   |
+| `baseAmount`          | decimal  | Importe base (sin IVA)                                                         |
+| `vatAmount`           | decimal  | Importe del IVA                                                                |
+| `totalAmount`         | decimal  | Base + IVA                                                                     |
+| `createdAt`           | datetime | Fecha de creación                                                              |
+| `finalizedAt`         | datetime | Fecha en que pasó a definitivo. `null` si borrador                             |
 
 ## Reglas de negocio
 
@@ -33,11 +33,12 @@ POST /invoices
 ```
 
 Body:
+
 ```json
 {
   "clientCif": "B12345678",
-  "baseAmount": 1000.00,
-  "vatAmount": 210.00
+  "baseAmount": 1000.0,
+  "vatAmount": 210.0
 }
 ```
 
@@ -53,14 +54,15 @@ GET /invoices
 
 Query params:
 
-| Parámetro  | Tipo    | Requerido | Descripción                              |
-|------------|---------|-----------|------------------------------------------|
-| `status`   | enum    | No        | Filtrar por estado: `draft` \| `final`   |
-| `clientCif`| string  | No        | Filtrar por CIF del cliente              |
-| `page`     | integer | No        | Número de página (por defecto: `1`)      |
-| `limit`    | integer | No        | Resultados por página (por defecto: `20`, máximo: `100`) |
+| Parámetro   | Tipo    | Requerido | Descripción                                              |
+| ----------- | ------- | --------- | -------------------------------------------------------- |
+| `status`    | enum    | No        | Filtrar por estado: `draft` \| `final`                   |
+| `clientCif` | string  | No        | Filtrar por CIF del cliente                              |
+| `page`      | integer | No        | Número de página (por defecto: `1`)                      |
+| `limit`     | integer | No        | Resultados por página (por defecto: `20`, máximo: `100`) |
 
 Respuesta `200`:
+
 ```json
 {
   "data": [...],
