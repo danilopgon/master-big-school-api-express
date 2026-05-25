@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { app } from '../app';
-import { clearInvoices } from './infrastructure/invoices.store';
+import { clearInvoices } from './infrastructure/persistence/invoices.repository';
 
 const validInvoice = {
   clientCif: 'B12345678',
