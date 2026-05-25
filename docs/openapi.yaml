@@ -1,0 +1,291 @@
+openapi: 3.1.0
+info:
+  title: Invoices API
+  version: 1.0.0
+  description: API REST para la gestión de facturas con ciclo de vida borrador/definitivo.
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: invoices
+
+paths:
+  /invoices:
+    get:
+      summary: Listar facturas
+      tags: [invoices]
+      operationId: listInvoices
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/InvoiceStatus'
+          description: Filtrar por estado
+        - name: clientCif
+          in: query
+          schema:
+            type: string
+          description: Filtrar por CIF del cliente
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Lista paginada de facturas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+
+    post:
+      summary: Crear factura en borrador
+      tags: [invoices]
+      operationId: createInvoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Factura creada en estado borrador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /invoices/{id}:
+    parameters:
+      - $ref: '#/components/parameters/InvoiceId'
+
+    get:
+      summary: Obtener factura por ID
+      tags: [invoices]
+      operationId: getInvoice
+      responses:
+        '200':
+          description: Factura encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Eliminar factura (solo borradores)
+      tags: [invoices]
+      operationId: deleteInvoice
+      responses:
+        '204':
+          description: Factura eliminada
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /invoices/{id}/finalize:
+    parameters:
+      - $ref: '#/components/parameters/InvoiceId'
+
+    patch:
+      summary: Finalizar factura (borrador → definitivo)
+      tags: [invoices]
+      operationId: finalizeInvoice
+      description: >
+        Asigna el siguiente número correlativo y cambia el estado a `final`.
+        Esta operación es irreversible.
+      responses:
+        '200':
+          description: Factura finalizada con número asignado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  parameters:
+    InvoiceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    InvoiceStatus:
+      type: string
+      enum: [draft, final]
+
+    Invoice:
+      type: object
+      required:
+        - id
+        - status
+        - clientCif
+        - clientName
+        - clientFiscalAddress
+        - baseAmount
+        - vatAmount
+        - totalAmount
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          nullable: true
+          description: Número correlativo con prefijo (ej. BT001). null mientras esté en borrador.
+          example: BT001
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        clientCif:
+          type: string
+          example: B12345678
+        clientName:
+          type: string
+          description: Denominación social del cliente
+          example: Empresa Ejemplo S.L.
+        clientFiscalAddress:
+          type: string
+          description: Dirección fiscal del cliente
+          example: Calle Mayor 1, 28001 Madrid
+        baseAmount:
+          type: number
+          format: decimal
+          example: 1000.00
+        vatAmount:
+          type: number
+          format: decimal
+          example: 210.00
+        totalAmount:
+          type: number
+          format: decimal
+          description: baseAmount + vatAmount
+          example: 1210.00
+        createdAt:
+          type: string
+          format: date-time
+        finalizedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Fecha en que pasó a definitivo. null si borrador.
+
+    CreateInvoiceRequest:
+      type: object
+      required:
+        - clientCif
+        - clientName
+        - clientFiscalAddress
+        - baseAmount
+        - vatAmount
+      properties:
+        clientCif:
+          type: string
+          example: B12345678
+        clientName:
+          type: string
+          example: Empresa Ejemplo S.L.
+        clientFiscalAddress:
+          type: string
+          example: Calle Mayor 1, 28001 Madrid
+        baseAmount:
+          type: number
+          format: decimal
+          example: 1000.00
+        vatAmount:
+          type: number
+          format: decimal
+          example: 210.00
+
+    Pagination:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 87
+        totalPages:
+          type: integer
+          example: 5
+
+    InvoiceListResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+
+  responses:
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: Invoice not found
+
+    Conflict:
+      description: >
+        Operación no permitida por el estado actual de la factura.
+        Por ejemplo: intentar eliminar una factura definitiva, o finalizar una ya finalizada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: Invoice cannot be deleted in status final
+
+    UnprocessableEntity:
+      description: Datos de entrada inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: Validation error
+            details:
+              - baseAmount must be a positive number
