@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { app } from '../app';
-import { clearInvoices } from './store';
+import { clearInvoices } from './infrastructure/invoices.store';
 
 const validInvoice = {
   clientCif: 'B12345678',
@@ -94,32 +94,32 @@ describe('POST /api/v1/invoices', () => {
     expect(res.body.createdAt).toBeDefined();
   });
 
-  it('returns 422 with error details when clientCif is missing', async () => {
+  it('returns 400 with error details when clientCif is missing', async () => {
     const { clientCif: _cif, ...withoutCif } = validInvoice;
 
     const res = await request(app).post('/api/v1/invoices').send(withoutCif);
 
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(400);
     expect(res.body.message).toBeDefined();
     expect(Array.isArray(res.body.details)).toBe(true);
   });
 
-  it('returns 422 when baseAmount is not a positive number', async () => {
+  it('returns 400 when baseAmount is not a positive number', async () => {
     const res = await request(app)
       .post('/api/v1/invoices')
       .send({ ...validInvoice, baseAmount: -10 });
 
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(400);
     expect(res.body.message).toBeDefined();
     expect(res.body.details.some((d: string) => d.includes('baseAmount'))).toBe(true);
   });
 
-  it('returns 422 when vatAmount is missing', async () => {
+  it('returns 400 when vatAmount is missing', async () => {
     const { vatAmount: _vat, ...withoutVat } = validInvoice;
 
     const res = await request(app).post('/api/v1/invoices').send(withoutVat);
 
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(400);
     expect(res.body.message).toBeDefined();
   });
 });
