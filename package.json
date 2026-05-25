@@ -1,0 +1,16 @@
+{
+  "name": "master-big-school-api-express",
+  "version": "1.0.0",
+  "description": "API para guardar y gestionar facturas",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.18.0",
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
