@@ -66,3 +66,10 @@ If you genuinely think a convention is harmful, surface it. Don't fork silently.
 "Completed" is wrong if anything was skipped silently.
 "Tests pass" is wrong if any were skipped.
 Default to surfacing uncertainty, not hiding it.
+
+### Project docs
+
+These are the main docs for the project. They should be updated as the project evolves, and should reflect the current state of the codebase and design decisions.
+
+- docs/0001 - api-design.md: Initial API design and rationale.
+- docs/0002 - architecture.md: architectural decisions and rationale.
