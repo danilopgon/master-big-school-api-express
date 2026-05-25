@@ -11,46 +11,46 @@ export { NotFoundError, ConflictError };
 
 export function createInvoicesService(repo: InvoiceRepository) {
   return {
-    createInvoice(input: CreateInvoiceInput): Invoice {
+    async createInvoice(input: CreateInvoiceInput): Promise<Invoice> {
       const invoice = buildDraftInvoice(input);
-      repo.add(invoice);
+      await repo.add(invoice);
       return invoice;
     },
 
-    getInvoice(id: string): Invoice {
-      const invoice = repo.getById(id);
+    async getInvoice(id: string): Promise<Invoice> {
+      const invoice = await repo.getById(id);
       if (!invoice) throw new NotFoundError(`Invoice not found`);
       return invoice;
     },
 
-    deleteInvoice(id: string): void {
-      const invoice = repo.getById(id);
+    async deleteInvoice(id: string): Promise<void> {
+      const invoice = await repo.getById(id);
       if (!invoice) throw new NotFoundError(`Invoice not found`);
       if (invoice.status === 'final') throw new ConflictError('Cannot delete a finalized invoice');
-      repo.removeById(id);
+      await repo.removeById(id);
     },
 
-    finalizeInvoice(id: string): Invoice {
-      const invoice = repo.getById(id);
+    async finalizeInvoice(id: string): Promise<Invoice> {
+      const invoice = await repo.getById(id);
       if (!invoice) throw new NotFoundError(`Invoice not found`);
       if (invoice.status === 'final') throw new ConflictError('Invoice is already finalized');
       // Sequence derived from count of already-finalized invoices + 1.
       // Safe because finalized invoices cannot be deleted (enforced at HTTP layer).
-      const sequence = repo.countFinal() + 1;
+      const sequence = (await repo.countFinal()) + 1;
       const finalized = domainFinalizeInvoice(invoice, sequence);
-      repo.update(finalized);
+      await repo.update(finalized);
       return finalized;
     },
 
-    listInvoices(
+    async listInvoices(
       filters: { status?: string; clientCif?: string },
       page: number,
       limit: number,
-    ): {
+    ): Promise<{
       data: Invoice[];
       pagination: { page: number; limit: number; total: number; totalPages: number };
-    } {
-      const filtered = repo.getFiltered(filters);
+    }> {
+      const filtered = await repo.getFiltered(filters);
       const total = filtered.length;
       const totalPages = Math.ceil(total / limit);
       const data = filtered.slice((page - 1) * limit, page * limit);

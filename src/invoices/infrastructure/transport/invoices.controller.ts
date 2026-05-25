@@ -4,17 +4,17 @@ import type { InvoicesService } from '../../application/invoices.service';
 
 export function createInvoicesController(service: InvoicesService) {
   return {
-    list(req: Request, res: Response): void {
+    async list(req: Request, res: Response): Promise<void> {
       const page = parseInt(req.query.page as string, 10) || 1;
       const limit = parseInt(req.query.limit as string, 10) || 20;
       const filters = {
         status: req.query.status as string | undefined,
         clientCif: req.query.clientCif as string | undefined,
       };
-      res.status(200).json(service.listInvoices(filters, page, limit));
+      res.status(200).json(await service.listInvoices(filters, page, limit));
     },
 
-    create(req: Request, res: Response): void {
+    async create(req: Request, res: Response): Promise<void> {
       const { clientCif, clientName, clientFiscalAddress, baseAmount, vatAmount } =
         req.body as Record<string, unknown>;
 
@@ -33,7 +33,7 @@ export function createInvoicesController(service: InvoicesService) {
         return;
       }
 
-      const invoice = service.createInvoice({
+      const invoice = await service.createInvoice({
         clientCif: clientCif as string,
         clientName: clientName as string,
         clientFiscalAddress: clientFiscalAddress as string,
@@ -44,9 +44,9 @@ export function createInvoicesController(service: InvoicesService) {
       res.status(201).json(invoice);
     },
 
-    getById(req: Request, res: Response): void {
+    async getById(req: Request, res: Response): Promise<void> {
       try {
-        res.status(200).json(service.getInvoice(req.params.id));
+        res.status(200).json(await service.getInvoice(req.params.id));
       } catch (err) {
         if (err instanceof NotFoundError) {
           res.status(404).json({ message: err.message });
@@ -56,9 +56,9 @@ export function createInvoicesController(service: InvoicesService) {
       }
     },
 
-    remove(req: Request, res: Response): void {
+    async remove(req: Request, res: Response): Promise<void> {
       try {
-        service.deleteInvoice(req.params.id);
+        await service.deleteInvoice(req.params.id);
         res.status(204).send();
       } catch (err) {
         if (err instanceof NotFoundError) {
@@ -71,9 +71,9 @@ export function createInvoicesController(service: InvoicesService) {
       }
     },
 
-    finalize(req: Request, res: Response): void {
+    async finalize(req: Request, res: Response): Promise<void> {
       try {
-        res.status(200).json(service.finalizeInvoice(req.params.id));
+        res.status(200).json(await service.finalizeInvoice(req.params.id));
       } catch (err) {
         if (err instanceof NotFoundError) {
           res.status(404).json({ message: err.message });

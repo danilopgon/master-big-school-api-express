@@ -12,7 +12,9 @@ const validInvoice = {
 };
 
 describe('GET /api/v1/invoices', () => {
-  beforeEach(() => clearInvoices());
+  beforeEach(async () => {
+    await clearInvoices();
+  });
 
   it('returns 200 with empty list and default pagination when no invoices exist', async () => {
     const res = await request(app).get('/api/v1/invoices');
@@ -80,7 +82,9 @@ describe('GET /api/v1/invoices', () => {
 });
 
 describe('POST /api/v1/invoices', () => {
-  beforeEach(() => clearInvoices());
+  beforeEach(async () => {
+    await clearInvoices();
+  });
 
   it('creates a draft invoice with server-computed totalAmount and null number', async () => {
     const res = await request(app).post('/api/v1/invoices').send(validInvoice);
@@ -125,7 +129,9 @@ describe('POST /api/v1/invoices', () => {
 });
 
 describe('GET /api/v1/invoices/:id', () => {
-  beforeEach(() => clearInvoices());
+  beforeEach(async () => {
+    await clearInvoices();
+  });
 
   it('returns the invoice when it exists', async () => {
     const createRes = await request(app).post('/api/v1/invoices').send(validInvoice);
@@ -147,7 +153,9 @@ describe('GET /api/v1/invoices/:id', () => {
 });
 
 describe('DELETE /api/v1/invoices/:id', () => {
-  beforeEach(() => clearInvoices());
+  beforeEach(async () => {
+    await clearInvoices();
+  });
 
   it('deletes a draft invoice and makes it unreachable', async () => {
     const createRes = await request(app).post('/api/v1/invoices').send(validInvoice);
@@ -180,7 +188,9 @@ describe('DELETE /api/v1/invoices/:id', () => {
 });
 
 describe('PATCH /api/v1/invoices/:id/finalize', () => {
-  beforeEach(() => clearInvoices());
+  beforeEach(async () => {
+    await clearInvoices();
+  });
 
   it('transitions invoice to final: assigns number (BT\\d{3} format) and sets finalizedAt', async () => {
     const createRes = await request(app).post('/api/v1/invoices').send(validInvoice);
